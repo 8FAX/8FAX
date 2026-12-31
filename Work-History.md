@@ -6,21 +6,23 @@ Internal project names are left out. Each system is described by what it does.
 
 ## Summary
 
-I started as a backend engineer on the brand and catalog side of the e-commerce platform, moved to pricing and discounts, and then moved into internal AI tooling and platform infrastructure, where I work now.
+I started as a backend engineer on the brand and catalog side of the e-commerce platform, moved to pricing and discounts, and then moved into internal AI tooling and platform infrastructure, where I work now. The internal tooling began as an agent-native project management tool, continued inside a suite of internal business apps, and that suite then became the internal application platform.
 
 | Period | Focus |
 | --- | --- |
 | May 2025 – Jan 2026 | Brand and catalog: product matching, brand analytics, and a bulk CSV catalog import/export system |
 | Jan 2026 – Apr 2026 | Pricing and discounts across the e-commerce backend, the point-of-sale backend and the back-office UI |
-| Feb 2026 – Apr 2026 | Agent-native project management tooling: planning and coding agents wired into an issue tracker |
+| Feb 2026 – Mar 2026 | Agent-native project management tooling: planning and coding agents wired into an issue tracker |
 | Mar 2026 – present | Central authentication and credential platform for internal services and AI agents |
-| May 2026 – present | AI platform services: agent runner, hosted AI dev environments, static-site publishing, AI cost attribution |
-| Jun 2026 – present | Internal application platform: SDKs, control plane, deployment pipeline, and a fleet of about 20 business apps |
+| Apr 2026 – present | Hosted AI development environments |
+| May 2026 – Sep 2026 | Other AI platform services: agent runner, static-site publishing, AI cost attribution |
+| Jun 2026 – Aug 2026 | Internal business app suite, where the project management tooling continued as a feedback triage and agent dispatch workbench |
+| Sep 2026 – present | Internal application platform that grew out of that suite: SDKs, control plane, deployment pipeline, and about 20 business apps |
 | Throughout | Infrastructure: EKS clusters, Argo CD configuration, and Pulumi stacks for AWS resources |
 
 ### How the work is delivered
 
-Through early 2026 I wrote and shipped changes by hand, at around 10 to 30 pull requests a month. From spring 2026 most of my work has been delivered through agent pipelines that I design and run: I write the spec, agents build in isolated environments, several independent reviewers check each change over multiple rounds, and I decide what merges. By late 2026 that was producing over a thousand merged pull requests a month across a few dozen repositories.
+Through early 2026 I wrote and shipped changes by hand, at around 10 to 30 pull requests a month. From spring 2026 most of my work has been delivered through agent pipelines that I design and run: I write the spec and converge it through review, agents build in small chunks in isolated environments, independent reviewer models check each change until no comments remain, and nothing merges automatically. By late 2026 that was producing over a thousand merged pull requests a month across a few dozen repositories.
 
 ## 2025
 
@@ -103,7 +105,7 @@ Finished the catalog work and moved to pricing and discounts.
 
 Pricing and discounts across three codebases.
 
-- Shipped order-type restrictions for discounts end to end: the point-of-sale backend (.NET and SQL Server), the e-commerce backend (Rails), and the discount wizard in the back-office UI.
+- Shipped order-type restrictions for discounts end to end: the point-of-sale backend (C#), the e-commerce backend (Rails), and the discount wizard in the back-office UI.
 - Shipped redemption limits for discounts across the point-of-sale backend and the back-office UI.
 - Raised test coverage on pricing code, including taking the pre-order service from under 2% to 100%, and rewrote the cart price calculation specs.
 - Fixed discount formatting for tax-inclusive pricing and a price-floor bug in out-the-door pricing.
@@ -148,7 +150,8 @@ The auth platform matured and three more platform services started.
 
 - Auth platform: ran a security audit and fixed its findings, added over 100 end-to-end tests, and overhauled the documentation.
 - Agent runner: routed agent traffic through an egress proxy and gave agents a full development environment with an exec channel into it.
-- Business app monorepo: started contributing to a monorepo of about 25 internal go-to-market and R&D apps. Added a shared API layer, unified two app shells into one permission-aware shell, and enriched structured logging.
+- Business app suite: started contributing to a monorepo of about 25 internal go-to-market and R&D apps. Added a shared API layer, unified two app shells into one permission-aware shell, and enriched structured logging.
+- Project management tooling, continued: inside that suite, built a workbench that clusters and enriches incoming product feedback and records a decision on each item, with about 90% test coverage.
 - Static-site publishing: added threaded comments pinned to page elements, reactions, and audit logging of every user action.
 - AI cost attribution: worked on a gateway that ties every AI inference to a person and a project. Added authentication, API keys and inference tagging, and upstreamed two cost-tracking fixes to LiteLLM.
 - Infrastructure: moved services to per-app namespaces, locked down pod identity, and added overprovisioning so agent pods start quickly.
@@ -159,28 +162,31 @@ The auth platform matured and three more platform services started.
 - Cluster infrastructure: deployed runtime threat detection, a service mesh with multi-cluster discovery, and OpenTelemetry tracing. Moved the agent node pool to ARM instances.
 - Agent runner: added an encrypted command channel with per-run keys and fixed structured-output schema handling across model providers.
 - Hosted AI dev environments: added a real headed browser that agents can drive and users can watch, and traced sub-agent spend.
+- Feedback workbench: added embeddings, detail views, and links from feedback items to the related support tickets.
 
 ### August 2026
 
 - Auth platform: designed identity for agent workers, where a parent service mints narrowly scoped credentials on behalf of a specific user. Made refresh-token handling atomic, shipped SDKs in TypeScript, Go and Python, and added distributed tracing.
 - Hosted AI dev environments: migrated login to the central auth platform and synced the GitHub organisation roster into the user directory.
-- Business app monorepo: consolidated shared libraries, retired unused apps, and built a shared data-warehouse layer with a timed rebuild drill to prove its recovery objectives.
+- Feedback workbench: closed the loop from feedback to code. An item can now have a plan generated for it and be assigned to an agent in the hosted dev environments, with status reported back and circuit breakers around the downstream calls.
+- Business app suite: consolidated shared libraries, retired unused apps, and built a shared data-warehouse layer with a timed rebuild drill to prove its recovery objectives.
 - Static-site publishing: split content onto a separate origin with signed access tokens, and added a versioned publish API, service principals, team spaces, slide-deck content, and an embed SDK.
 
 ### September 2026
 
 Started the internal application platform.
 
-- Began rebuilding the app monorepo as a platform that hosts independently owned apps: app SDKs, per-app manifests and contracts, a control plane, a compiler from manifests to Argo CD resources, a GitOps deploy pipeline, and identity, audit and notification services.
+- Began rebuilding the business app suite as a platform that hosts independently owned apps: app SDKs, per-app manifests and contracts, a control plane, a compiler from manifests to Argo CD resources, a GitOps deploy pipeline, and identity, audit and notification services.
 - Built a shared Pulumi component library (S3, RDS, ElastiCache, SQS, ECR, IAM, Lambda, KMS) with validated contracts and a release pipeline with beta and stable channels.
 - Extracted the first two apps from the monorepo into their own repositories on the platform.
-- Auth platform: added fine-grained authorisation, hardened the SDKs (deadlines, bounded caches), redesigned session custody, and cut the service over to dedicated database clusters.
+- Auth platform: added fine-grained authorisation, hardened the SDKs (deadlines, bounded caches), redesigned session custody, and completed a production database cutover.
+- Built my own agent pipeline harness: separate planning, build and review phases, parallel adversarial review until no comments remain, and telemetry on review outcomes.
 
 ### October 2026
 
 - Application platform: built org-chart-based identity, an app scaffold with an update path, zero-touch app registration, a secrets broker, a browser-state SDK, and rollout verification. Wired control-plane monitors to on-call paging.
 - App fleet: extracted about a dozen more apps, including a full port of the customer implementation and delivery app, with a data copy from the legacy database to its own.
-- Auth platform: ran a second, broader security audit and worked through its findings, mostly around revocation and credential lifecycle.
+- Auth platform: ran a second, broader security audit and worked through its findings.
 - Hosted AI dev environments: moved resource ownership onto central identity IDs and extended the editor for persistent agents.
 
 ### November 2026
@@ -193,7 +199,7 @@ Started the internal application platform.
 ### December 2026
 
 - Hosted AI dev environments: building the next generation, where each agent runs as a durable actor in a sandboxed runtime. Added archived chat history that can be read without waking the agent, shared routing, and autoscaling for the sandboxed worker pool.
-- CI test service: started a service that splits test suites into balanced shards from recent timings and selects only the tests a change can affect. It is running in the sandbox environment and still in progress.
+- CI test service: started a service that splits test suites into balanced shards from recent timings and selects only the tests a change can affect. It is deployed, and the auth platform's Go tests already run through it. Onboarding other repositories is still in progress.
 - AI evaluation: started a small evaluation system for AI systems, first used to score adversarial code review.
 - Application platform: added a shared cache tier and an event bus tier, removed dead code, and tuned infrastructure.
 - Auth platform: added agent identities with delegated authority, and continued credential and session fixes.
